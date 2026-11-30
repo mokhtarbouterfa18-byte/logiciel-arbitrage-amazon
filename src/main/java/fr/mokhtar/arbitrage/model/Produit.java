@@ -1,28 +1,42 @@
 package fr.mokhtar.arbitrage.model;
 
 
+import jakarta.persistence.*;
+import org.antlr.v4.runtime.misc.NotNull;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-public class Produit {
+@Entity
+    @Table(name = "produit")
 
-    private Long id;
+    public class Produit {
 
-    private String nom;
-    private String codeEan;
-    private String magasin;
-    private BigDecimal prixAchat, prixVenteEstime, fraisFba, fraisTransportStockage;
-    private int unitesAchetees;
-    private String notes;
-    private LocalDate dateAchat;
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        private Long id;
 
-    private int unitesVendues = 0;
-    private BigDecimal commission = new BigDecimal("0.15");
-    private Statut statut = Statut.A_ENVOYER;
+        private String nom;
 
-    public Produit() {
+        private String codeEan;
+        private String magasin;
+        private BigDecimal prixAchat;
+        private BigDecimal prixVenteEstime;
+        private BigDecimal fraisFba;
+        private BigDecimal fraisTransportStockage;
+        private int unitesAchetees;
+        private String notes;
+        private LocalDate dateAchat;
 
-    }
+        private int unitesVendues = 0;
+        private BigDecimal commission = new BigDecimal("0.15");
+
+        @Enumerated(EnumType.STRING)
+        private Statut statut = Statut.A_ENVOYER;
+
+        public Produit() {
+
+        }
 
     public Long getId() {
         return id;
