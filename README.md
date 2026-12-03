@@ -45,7 +45,7 @@ Ce projet a aussi trois objectifs :
 
 | Technologie | Rôle | Pourquoi ce choix |
 |---|---|---|
-| Java 21 + Spring Boot | Le cœur de l'application | Langage maîtrisé, framework très utilisé en entreprise |
+| Java 21 + Spring Boot | Le cœur de l'application |Langage étudié en licence, framework très utilisé en entreprise |
 | Thymeleaf | Génère les pages HTML côté serveur | Peu de JavaScript nécessaire |
 | CSS maison | Le design, pensé pour mobile | Pas de Bootstrap, pour apprendre et garder la main sur le style |
 | JavaScript | Seulement pour le scan du code-barres | La caméra n'est accessible que depuis le navigateur |
@@ -58,7 +58,7 @@ Ce projet a aussi trois objectifs :
 - **Application web plutôt que mobile** : elle fonctionne sur tous les téléphones, iPhone comme Android, sans rien installer.
 - **Architecture en 3 couches** (Controller, Service, Repository) : chaque couche a un seul rôle, et les calculs sont isolés dans le Service, donc faciles à tester.
 - **`BigDecimal` pour l'argent** : `double` fait des erreurs d'arrondi (0.1 + 0.2 ≠ 0.3), inacceptables pour des prix.
-- **Sécurité dès la conception** : pas de setter pour l'identifiant, mots de passe hors du code, et un prix d'achat > 0 vérifié à la fois dans le code et dans la base (défense en profondeur).
+- **Sécurité dès la conception** : pas de setter pour l'identifiant, mot de passe de la base hors du code (variable d'environnement), utilisateur PostgreSQL aux droits limités, et contraintes `CHECK` dans la base (prix d'achat > 0, code EAN de 8 ou 13 chiffres, statut autorisé…) qui refusent une donnée invalide même si le code la laisse passer. La validation des saisies du formulaire arrive à l'étape suivante.
 - **Un conseil qui s'explique** : Revio ne dit pas seulement « à éviter », il dit pourquoi.
 
 ## Avancement
@@ -66,7 +66,7 @@ Ce projet a aussi trois objectifs :
 - [x] Projet Spring Boot créé et versionné
 - [x] Conception : architecture, classe Produit, table, maquettes des écrans
 - [x] Calculs (bénéfice, rendement, conseil) testés avec JUnit
-- [ ] Base de données PostgreSQL
+- [x] Base de données PostgreSQL
 - [ ] Formulaire d'ajout d'un produit
 - [ ] Liste des produits et suivi du statut
 - [ ] Design mobile
@@ -75,16 +75,34 @@ Ce projet a aussi trois objectifs :
 
 ## Lancer le projet
 
-Prérequis : Java 21.
+Prérequis : Java 21 et PostgreSQL.
+
+**1. Créer la base** (dans psql, avec le super-utilisateur `postgres`) :
+
+```sql
+CREATE USER arbitrage_app WITH PASSWORD 'choisir_un_mot_de_passe';
+CREATE DATABASE arbitrage OWNER arbitrage_app;
+```
+
+La table est créée automatiquement au démarrage (`src/main/resources/schema.sql`).
+
+**2. Donner les identifiants en variables d'environnement** (jamais dans le code) :
+
+```powershell
+$env:DB_USERNAME="arbitrage_app"
+$env:DB_PASSWORD="votre_mot_de_passe"
+```
+
+Sous Linux/macOS : `export DB_USERNAME=arbitrage_app` et `export DB_PASSWORD=votre_mot_de_passe`.
+
+**3. Lancer :**
 
 ```bash
 ./mvnw test             (lancer les tests)
 ./mvnw spring-boot:run  (démarrer l'application)
 ```
 
-Sous Windows, remplacer **./mvnw** par **.\mvnw.**
-
-La configuration de la base de données sera documentée ici une fois l'étape PostgreSQL terminée.
+Sous Windows, remplacer **./mvnw** par **.\mvnw**.
 
 ## Auteur 
 
